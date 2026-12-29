@@ -1,0 +1,78 @@
+<script type="text/javascript">
+  RED.nodes.registerType("automatio-web-page", {
+    category: "Automatio",
+    color: "#B98CFF",
+    defaults: {
+      name: { value: "" },
+      account: { value: "", type: "automatio-config", required: true },
+      operation: { value: "read" },
+      url: { value: "" },
+      device: { value: "" },
+      fullPage: { value: false },
+      darkMode: { value: false },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: "automatio.svg",
+    paletteLabel: "automatio web page",
+    label: function () {
+      return this.name || "automatio web page";
+    },
+    oneditprepare: function () {
+      $("#node-input-operation")
+        .on("change", function () {
+          $(".automatio-screenshot").toggle(this.value === "screenshot");
+          $(".automatio-read").toggle(this.value === "read");
+        })
+        .val(this.operation)
+        .trigger("change");
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="automatio-web-page">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="">
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-user"></i> Account</label>
+    <input type="text" id="node-input-account">
+  </div>
+  <div class="form-row">
+    <label for="node-input-operation"><i class="fa fa-cog"></i> Operation</label>
+    <select id="node-input-operation"><option value="read">Read</option><option value="screenshot">Screenshot</option></select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-url"><i class="fa fa-link"></i> URL</label>
+    <input type="text" id="node-input-url" placeholder="Blank: msg.url or msg.payload">
+  </div>
+  <div class="form-row automatio-screenshot">
+    <label for="node-input-device"><i class="fa fa-desktop"></i> Device</label>
+    <select id="node-input-device"><option value="">Desktop</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option></select>
+  </div>
+  <div class="form-row automatio-screenshot">
+    <label for="node-input-fullPage"><i class="fa fa-arrows-v"></i> Full Page</label>
+    <input type="checkbox" id="node-input-fullPage" style="width:auto">
+  </div>
+  <div class="form-row automatio-screenshot">
+    <label for="node-input-darkMode"><i class="fa fa-moon-o"></i> Dark Mode</label>
+    <input type="checkbox" id="node-input-darkMode" style="width:auto">
+  </div>
+</script>
+
+<script type="text/html" data-help-name="automatio-web-page">
+  <p>Reads a web page or takes a picture of it, with Automatio. Calls are paid with your Automatio credits.</p>
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt class="optional">url | payload <span class="property-type">string</span></dt>
+    <dd>The address of the page, when the URL in the node is blank.</dd>
+  </dl>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd><b>Read</b>: the main content of the page as Markdown. <b>Screenshot</b>: a link to the picture. Both say what the call cost in <code>creditsCharged</code>.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p>When Automatio refuses a request (a wrong key, not enough credits) the node raises an error that a Catch node receives, with Automatio's message in <code>msg.error.message</code> and the HTTP status in <code>msg.statusCode</code>.</p>
+</script>

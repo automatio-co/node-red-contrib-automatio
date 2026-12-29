@@ -1,0 +1,95 @@
+<script type="text/javascript">
+  RED.nodes.registerType("automatio-task", {
+    category: "Automatio",
+    color: "#B98CFF",
+    defaults: {
+      name: { value: "" },
+      account: { value: "", type: "automatio-config", required: true },
+      operation: { value: "run" },
+      goal: { value: "" },
+      waitForResult: { value: true },
+      maxWaitMinutes: { value: 15, validate: (v) => v >= 1 && v <= 120 },
+      conversationId: { value: "" },
+      taskId: { value: "" },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: "automatio.svg",
+    paletteLabel: "automatio task",
+    label: function () {
+      return this.name || "automatio task";
+    },
+    oneditprepare: function () {
+      $("#node-input-operation")
+        .on("change", function () {
+          $(".automatio-run").toggle(this.value === "run");
+          $(".automatio-get").toggle(this.value === "get");
+        })
+        .val(this.operation)
+        .trigger("change");
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="automatio-task">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="">
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-user"></i> Account</label>
+    <input type="text" id="node-input-account">
+  </div>
+  <div class="form-row">
+    <label for="node-input-operation"><i class="fa fa-cog"></i> Operation</label>
+    <select id="node-input-operation"><option value="run">Run a task</option><option value="get">Get a task</option></select>
+  </div>
+  <div class="form-row automatio-run">
+    <label for="node-input-goal"><i class="fa fa-bullseye"></i> Goal</label>
+    <textarea id="node-input-goal" rows="4" style="width:70%" placeholder="Blank: msg.goal or msg.payload"></textarea>
+  </div>
+  <div class="form-row automatio-run">
+    <label for="node-input-waitForResult"><i class="fa fa-clock-o"></i> Wait for Result</label>
+    <input type="checkbox" id="node-input-waitForResult" style="width:auto">
+  </div>
+  <div class="form-row automatio-run">
+    <label for="node-input-maxWaitMinutes"><i class="fa fa-hourglass"></i> Max Wait (Minutes)</label>
+    <input type="number" id="node-input-maxWaitMinutes" min="1" max="120">
+  </div>
+  <div class="form-row automatio-run">
+    <label for="node-input-conversationId"><i class="fa fa-comments"></i> Continue Task ID</label>
+    <input type="text" id="node-input-conversationId" placeholder="Optional, or msg.conversationId">
+  </div>
+  <div class="form-row automatio-get">
+    <label for="node-input-taskId"><i class="fa fa-hashtag"></i> Task ID</label>
+    <input type="text" id="node-input-taskId" placeholder="Blank: msg.taskId or msg.payload">
+  </div>
+  <div class="form-tips automatio-run">A task spends your Automatio credits.</div>
+</script>
+
+<script type="text/html" data-help-name="automatio-task">
+  <p>Gives work to an Automatio AI agent. <b>A task spends your Automatio credits.</b></p>
+  <h3>Inputs</h3>
+  <p>A value set in the node is used first; a blank one is read from the message.</p>
+  <dl class="message-properties">
+    <dt class="optional">goal | payload <span class="property-type">string</span></dt>
+    <dd>Run: what you want done, in plain words.</dd>
+    <dt class="optional">conversationId <span class="property-type">string</span></dt>
+    <dd>Run: ID of an earlier task, so the agent knows what was said and done in it.</dd>
+    <dt class="optional">idempotencyKey <span class="property-type">string</span></dt>
+    <dd>Run: the same key never starts the same task twice. Without it every message starts a new task.</dd>
+    <dt class="optional">taskId | payload <span class="property-type">string</span></dt>
+    <dd>Get: the ID that the Run operation returned.</dd>
+  </dl>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd><code>taskId</code>, <code>status</code>, <code>result</code>, <code>creditsSpent</code> and, after waiting, <code>timedOut</code>. Without waiting: <code>taskId</code> and <code>status</code>.</dd>
+    <dt>taskId <span class="property-type">string</span></dt>
+    <dd>The ID of the task.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p>With <b>Wait for Result</b> on, the node waits up to <b>Max Wait (Minutes)</b>. A task that takes longer keeps running: <code>timedOut</code> is then <code>true</code>, and Get a task reads the result later.</p>
+  <p><code>status</code> is <code>completed</code>, <code>failed</code>, <code>cancelled</code>, <code>awaiting_input</code> or <code>running</code>. A failed task is an error.</p>
+  <p>When Automatio refuses a request (a wrong key, not enough credits) the node raises an error that a Catch node receives, with Automatio's message in <code>msg.error.message</code> and the HTTP status in <code>msg.statusCode</code>.</p>
+</script>

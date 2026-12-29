@@ -1,0 +1,68 @@
+[
+  {
+    "id": "c1",
+    "type": "comment",
+    "z": "f1",
+    "name": "Get a link to a picture of a page.",
+    "x": 300,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "i1",
+    "type": "inject",
+    "z": "f1",
+    "name": "Send",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "https://example.com",
+    "payloadType": "str",
+    "repeat": "",
+    "once": false,
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "n1"
+      ]
+    ]
+  },
+  {
+    "type": "automatio-web-page",
+    "operation": "screenshot",
+    "url": "",
+    "device": "mobile",
+    "fullPage": true,
+    "darkMode": false,
+    "id": "n1",
+    "z": "f1",
+    "account": "a1",
+    "name": "",
+    "x": 350,
+    "y": 120,
+    "wires": [
+      [
+        "d1"
+      ]
+    ]
+  },
+  {
+    "id": "d1",
+    "type": "debug",
+    "z": "f1",
+    "name": "",
+    "active": true,
+    "complete": "payload",
+    "x": 560,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "a1",
+    "type": "automatio-config",
+    "name": ""
+  }
+]

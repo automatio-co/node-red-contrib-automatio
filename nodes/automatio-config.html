@@ -1,0 +1,30 @@
+<script type="text/javascript">
+  RED.nodes.registerType("automatio-config", {
+    category: "config",
+    defaults: {
+      name: { value: "" },
+    },
+    credentials: {
+      apiKey: { type: "password" },
+    },
+    label: function () {
+      return this.name || "Automatio account";
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="automatio-config">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-config-input-name">
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API Key</label>
+    <input type="password" id="node-config-input-apiKey">
+  </div>
+</script>
+
+<script type="text/html" data-help-name="automatio-config">
+  <p>An API key of your <a href="https://automatio.ai">Automatio</a> account.</p>
+  <p>In Automatio, open <b>Integrations</b>, then the <b>API Keys</b> tab, and press <b>Generate Key</b>. For the task node, tick <b>Agent runs</b>. For the web search and web page nodes, tick <b>Data tools</b> as well. A key with nothing ticked calls the data tools only.</p>
+</script>
