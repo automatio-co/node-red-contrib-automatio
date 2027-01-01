@@ -234,9 +234,32 @@ test("every example flow uses only nodes of this package and core nodes, with a 
 		const flow = JSON.parse(readFileSync(`examples/${file}`));
 		assert.ok(flow.some((n) => n.type === "comment"), file);
 		for (const n of flow) {
-			assert.match(n.type, /^(comment|inject|debug|automatio-.+)$/);
+			assert.match(n.type, /^(comment|inject|debug|split|change|function|catch|automatio-.+)$/);
 			used.add(n.type);
 		}
 	}
 	for (const type of ["task", "web-page", "web-search"]) assert.ok(used.has(`automatio-${type}`));
+});
+
+test("the page watcher saves a first copy, stays quiet without a change, and asks about changed lines only", () => {
+	const { readFileSync } = require("node:fs");
+	const nodes = JSON.parse(readFileSync("examples/watch pages and report what changed.json"));
+	const store = {};
+	const flow = { get: (key) => store[key], set: (key, value) => (store[key] = value) };
+	const node = { status() {}, error() {}, warn() {} };
+	const run = (name, msg) => new Function("msg", "flow", "node", nodes.find((n) => n.name === name).func)(msg, flow, node);
+	const url = "https://example.com/a.b";
+	const page = (content) => ({ url, payload: { content } });
+
+	assert.match(run("Compare with the last copy", page("one\n\ntwo"))[1].payload, /^First copy saved/);
+	assert.match(run("Compare with the last copy", page("one\ntwo"))[1].payload, /^No change/);
+	const [changed, quiet] = run("Compare with the last copy", page("one\nthree"));
+	assert.equal(quiet, null);
+	assert.match(changed.goal, /NEW LINES\nthree\n\nREMOVED LINES\ntwo$/);
+	assert.deepEqual(store.copies[url], ["one", "two"]);
+	assert.equal(run("Save the new copy", { ...changed, payload: { status: "failed" } }), null);
+	assert.deepEqual(store.copies[url], ["one", "two"]);
+	const report = run("Save the new copy", { ...changed, payload: { status: "completed", result: "r", creditsSpent: 1 } });
+	assert.equal(report.payload, "r");
+	assert.deepEqual(store.copies[url], ["one", "three"]);
 });

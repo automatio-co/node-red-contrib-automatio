@@ -26,7 +26,7 @@ npm install @automatio-ai/node-red-contrib-automatio
 | automatio web page | Screenshot | Get a link to a picture of a page: desktop, tablet or mobile, first screen or full page. |
 | automatio web search | Search | Search the web. `msg.payload` is a list of results. |
 
-Each node has its own help in the editor's sidebar. Example flows are under **Import**, then **Examples**.
+Each node has its own help in the editor's sidebar. Example flows are under **Import**, then **Examples**. The largest one, *watch pages and report what changed*, reads a list of pages every morning, compares each with its last copy, and sends a short report only for a page that changed.
 
 ## Credentials
 
