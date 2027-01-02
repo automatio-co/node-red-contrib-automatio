@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+The homepage of the package is its documentation page. Nothing else changed.
+
 ## 0.1.1
 
 New example flow: watch pages and report what changed.

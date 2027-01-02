@@ -1,9 +1,9 @@
 {
   "name": "@automatio-ai/node-red-contrib-automatio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Node-RED nodes for Automatio, an AI agent platform: run AI agent tasks, search the web, read pages and take screenshots",
   "license": "MIT",
-  "homepage": "https://github.com/automatio-co/node-red-contrib-automatio#readme",
+  "homepage": "https://automatio.ai/docs/integrations/node-red",
   "keywords": [
     "node-red",
     "automatio",
